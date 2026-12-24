@@ -11,6 +11,7 @@
 	export let project: Project;
 
 	const projectImages = project?.files ? project.files : [];
+	const hasImages = projectImages.length > 0;
 
 	let isModalOpen: boolean = false;
 
@@ -42,7 +43,13 @@
 	tabindex="0"
 	on:keydown={handleKeyDown}
 >
-	<div class={cn(`modal-box relative`, project.renderType == 'web' ? 'max-w-6xl' : 'max-w-4xl')}>
+	<div
+		class={cn(
+			`modal-box relative`,
+			project.renderType == 'web' ? 'max-w-6xl' : 'max-w-4xl',
+			!hasImages && 'max-w-2xl'
+		)}
+	>
 		<div class="modal-action mt-0 mb-6">
 			<button
 				class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
@@ -50,7 +57,7 @@
 				on:click={closeModal}>✕</button
 			>
 		</div>
-		<div class="flex flex-col md:grid md:grid-cols-2 gap-x-6">
+		<div class={cn('flex flex-col gap-x-6', hasImages && 'md:grid md:grid-cols-2')}>
 			<div class="col-span-1 p-4 w-full">
 				<div class="flex flex-row w-full justify-between items-center">
 					<div class="uppercase tracking-wide text-md text-primary font-semibold">
@@ -83,15 +90,17 @@
 					<span class="font-semibold text-secondary">Duration:</span>
 					{project.duration}
 				</p>
-				<p class="mt-2 text-neutral-content">
-					<span class="font-semibold text-secondary">Show case:</span>
-					<a
-						href={project.showCase}
-						class=" hover:underline text-info"
-						target="_blank"
-						rel="noopener noreferrer">{project.showCase}</a
-					>
-				</p>
+				{#if project.showCase}
+					<p class="mt-2 text-neutral-content">
+						<span class="font-semibold text-secondary">Show case:</span>
+						<a
+							href={project.showCase}
+							class=" hover:underline text-info"
+							target="_blank"
+							rel="noopener noreferrer">{project.showCase}</a
+						>
+					</p>
+				{/if}
 
 				{#if project.renderType == 'mobile'}
 					<p class="mt-2 text-neutral-content">
@@ -123,25 +132,30 @@
 				</ul>
 			</div>
 
-			<div class="col-span-1">
-				<div
-					class={cn(
-						'carousel carousel-center max-w-md p-4 space-x-4 bg-neutral rounded-box',
-						project.renderType == 'web' ? 'max-w-xl' : 'max-w-md'
-					)}
-				>
-					{#each projectImages as image (image)}
-						<div class="carousel-item">
-							<!-- svelte-ignore a11y-img-redundant-alt -->
-							<img
-								src={image}
-								class={cn('rounded-box object-fill', project.renderType == 'web' ? 'w-96' : 'w-72')}
-								alt="Project image"
-							/>
-						</div>
-					{/each}
+			{#if hasImages}
+				<div class="col-span-1">
+					<div
+						class={cn(
+							'carousel carousel-center max-w-md p-4 space-x-4 bg-neutral rounded-box',
+							project.renderType == 'web' ? 'max-w-xl' : 'max-w-md'
+						)}
+					>
+						{#each projectImages as image (image)}
+							<div class="carousel-item">
+								<!-- svelte-ignore a11y-img-redundant-alt -->
+								<img
+									src={image}
+									class={cn(
+										'rounded-box object-fill',
+										project.renderType == 'web' ? 'w-96' : 'w-72'
+									)}
+									alt="Project image"
+								/>
+							</div>
+						{/each}
+					</div>
 				</div>
-			</div>
+			{/if}
 		</div>
 	</div>
 </div>

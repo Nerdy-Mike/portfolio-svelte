@@ -23,7 +23,7 @@ export interface Project {
 	techStack: string;
 	duration: string;
 	year: string;
-	showCase: string;
+	showCase?: string;
 	appStore?: string;
 	playStore?: string;
 	responsibilities: string[];

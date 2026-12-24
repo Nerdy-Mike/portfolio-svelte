@@ -79,6 +79,27 @@ export const worksData = [
 		files: [OpenCase1, OpenCase2, OpenCase3, OpenCase4]
 	},
 	{
+		id: '9',
+		company: 'Persona Studios',
+		project: 'Persona Studios - Conversation AI platform',
+		type: 'ai-saas',
+		renderType: 'web',
+		description: 'AI company specializing in structured conversation AI.',
+		role: 'Founding Software Engineer',
+		teamSize: 8,
+		techStack: 'Next.js, Nest.js, PostgreSQL, gRPC, Python, OpenAI Vision/Whisper',
+		duration: 'Mar 2024 - Jun 2025',
+		year: '2024',
+		responsibilities: [
+			'Architected and delivered 3 full-stack features with PostgreSQL, Next.js and Nest.js, 2 weeks ahead of schedule, supporting 500+ daily active users',
+			'Implemented gRPC between the app and the Python AI server, cutting latency by 40%',
+			'Built a pipeline processing 1,000+ social media videos (TikTok, Instagram, YouTube, Facebook) with OpenAI Vision and Whisper for brand intelligence',
+			'Cut video processing costs by 60% through smart sampling'
+		],
+		folder: 'projects/persona-studios',
+		files: []
+	},
+	{
 		id: '1',
 		company: 'E9',
 		project: 'Build you',
@@ -165,7 +186,14 @@ export const worksData = [
 			'Ensure UI consistency and responsiveness'
 		],
 		folder: 'projects/polly-property',
-		files: [PollyProperty1, PollyProperty2, PollyProperty3, PollyProperty4, PollyProperty5, PollyProperty7]
+		files: [
+			PollyProperty1,
+			PollyProperty2,
+			PollyProperty3,
+			PollyProperty4,
+			PollyProperty5,
+			PollyProperty7
+		]
 	},
 	{
 		id: '5',
