@@ -1,5 +1,5 @@
 import preprocess from 'svelte-preprocess';
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-vercel';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 /** @type {import('@sveltejs/kit').Config} */
@@ -14,7 +14,8 @@ const config = {
 	],
 
 	kit: {
-		adapter: adapter(),
+		// adapter-vercel 5.1 only auto-detects Node 18/20; Vercel now builds on newer Node
+		adapter: adapter({ runtime: 'nodejs22.x' }),
 		alias: {
 			'@/lib': 'src/lib/*',
 			'@/utils': 'src/utils/*',
