@@ -15,7 +15,7 @@ const config = {
 
 	kit: {
 		// adapter-vercel 5.1 only auto-detects Node 18/20; Vercel now builds on newer Node
-		adapter: adapter({ runtime: 'nodejs22.x' }),
+		adapter: adapter({ runtime: 'nodejs24.x' }),
 		alias: {
 			'@/lib': 'src/lib/*',
 			'@/utils': 'src/utils/*',
