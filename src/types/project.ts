@@ -7,7 +7,8 @@ export type IProjectType =
 	| 'landing-page'
 	| 'react-native'
 	| 'internal-tool'
-	| 'internal-dashboard';
+	| 'internal-dashboard'
+	| 'ai-saas';
 export type IProjectRenderType = 'web' | 'mobile';
 
 export interface Project {

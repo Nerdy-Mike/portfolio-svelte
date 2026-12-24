@@ -46,7 +46,38 @@ import StartAndGo2 from '@/assets/projects/start-and-go/2.png';
 import StartAndGo3 from '@/assets/projects/start-and-go/3.png';
 import StartAndGo4 from '@/assets/projects/start-and-go/4.png';
 
+import OpenCase1 from '@/assets/projects/opencase/1.png';
+import OpenCase2 from '@/assets/projects/opencase/2.png';
+import OpenCase3 from '@/assets/projects/opencase/3.png';
+import OpenCase4 from '@/assets/projects/opencase/4.png';
+
 export const worksData = [
+	{
+		id: '8',
+		company: 'OpenCase',
+		project: 'OpenCase - Legal AI platform',
+		type: 'ai-saas',
+		renderType: 'web',
+		description:
+			'Legal AI SaaS platform streamlining case management, research and document workflows for law firms.',
+		role: 'Tech Lead & Senior Full-Stack Engineer',
+		teamSize: 6,
+		techStack:
+			'PostgreSQL (RLS), LangChain, Tiptap/ProseMirror, Terraform, voyage-law-2 embeddings, HNSW, BM25/RRF',
+		duration: 'Jun 2025 - Present',
+		year: '2025',
+		showCase: 'https://www.opencase.com/',
+		responsibilities: [
+			'Led architecture and engineering, scaling the platform from 50 to 6k DAU and $200k in revenue',
+			'Built the Associate AI agent with per-user JWT scoping and RLS for secure multi-tenant access',
+			'Built the Generated Document Editor with tracked changes, plus plugins for Microsoft Word, Google Docs and Outlook',
+			'Built the legal RAG pipeline: hybrid BM25/RRF retrieval and Summary-Augmented Chunking to reduce hallucination risk',
+			'Drove SOC 2 Type 2, ISO 27001 and ISO 42001 compliance programmes with Terraform as evidence',
+			'Shipped blue/green CI/CD with health-check gating and automatic rollback'
+		],
+		folder: 'projects/opencase',
+		files: [OpenCase1, OpenCase2, OpenCase3, OpenCase4]
+	},
 	{
 		id: '1',
 		company: 'E9',
