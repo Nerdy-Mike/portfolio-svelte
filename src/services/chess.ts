@@ -1,7 +1,8 @@
 import type { PlayerResponse, PlayerStats, RecentGames } from '@/types/chess';
 
 class ChessService {
-	private static readonly BASE_URL = 'https://api.chess.com/pub/player/';
+	// Own server routes: the browser cannot call api.chess.com directly
+	private static readonly BASE_URL = '/api/chess/player/';
 
 	static async getPlayer(username: string): Promise<PlayerResponse> {
 		const response = await fetch(`${this.BASE_URL}${username}`);

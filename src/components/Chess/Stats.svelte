@@ -13,16 +13,25 @@
 	let playerStats: PlayerStats | null = null;
 	let recentGames: RecentGames | null = null;
 
+	let hasLoadError = false;
+
 	onMount(async () => {
-		[playerInfo, playerStats, recentGames] = await Promise.all([
-			ChessService.getPlayer(USER_NAME),
-			ChessService.getPlayerStats(USER_NAME),
-			ChessService.getRecentGames()
-		]);
+		try {
+			[playerInfo, playerStats, recentGames] = await Promise.all([
+				ChessService.getPlayer(USER_NAME),
+				ChessService.getPlayerStats(USER_NAME),
+				ChessService.getRecentGames()
+			]);
+		} catch (error) {
+			console.error('Failed to load chess data', error);
+			hasLoadError = true;
+		}
 	});
 </script>
 
-{#if playerInfo === null || playerStats === null}
+{#if hasLoadError}
+	<div role="alert">Could not load chess stats right now. Please try again later.</div>
+{:else if playerInfo === null || playerStats === null}
 	<div>Loading...</div>
 {:else}
 	<section class="flex flex-col gap-y-6 px-6 max-h-[calc(100vh-100px)]">
