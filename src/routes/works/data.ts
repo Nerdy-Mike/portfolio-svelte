@@ -1,3 +1,5 @@
+import type { Project } from '@/types/project';
+
 import Dulux1 from '@/assets/projects/dulux/1.png';
 import Dulux2 from '@/assets/projects/dulux/2.png';
 import Dulux3 from '@/assets/projects/dulux/3.png';
@@ -51,7 +53,7 @@ import OpenCase2 from '@/assets/projects/opencase/2.png';
 import OpenCase3 from '@/assets/projects/opencase/3.png';
 import OpenCase4 from '@/assets/projects/opencase/4.png';
 
-export const worksData = [
+export const worksData: Project[] = [
 	{
 		id: '8',
 		company: 'OpenCase',
@@ -75,6 +77,28 @@ export const worksData = [
 			'Drove SOC 2 Type 2, ISO 27001 and ISO 42001 compliance programmes with Terraform as evidence',
 			'Shipped blue/green CI/CD with health-check gating and automatic rollback'
 		],
+		caseStudy: {
+			problem:
+				"Law firms run case management, research and document work across separate tools. And in legal work, an AI that makes things up is not an option.",
+			decisions: [
+				'I built the Associate AI agent with per-user JWT scoping and RLS, so each tenant only ever sees its own data.',
+				'I built the legal RAG pipeline: hybrid BM25/RRF retrieval plus Summary-Augmented Chunking to cut hallucination risk.',
+				'I built the Generated Document Editor with tracked changes, plus plugins for Microsoft Word, Google Docs and Outlook.',
+				'I shipped blue/green CI/CD with health-check gating and automatic rollback.',
+				'I drove the SOC 2 Type 2, ISO 27001 and ISO 42001 programs, with Terraform as the evidence.'
+			],
+			results: [
+				'Scaled from 50 to 6k daily active users',
+				'$200k in revenue',
+				'SOC 2 Type 2, ISO 27001 and ISO 42001 programs running'
+			],
+			writing: [
+				{
+					title: 'The Legal Research Challenge: Why Traditional Search Falls Short',
+					href: 'https://my-blog-teal-theta.vercel.app/blog/legal-rag-research-01'
+				}
+			]
+		},
 		folder: 'projects/opencase',
 		files: [OpenCase1, OpenCase2, OpenCase3, OpenCase4]
 	},
@@ -96,6 +120,23 @@ export const worksData = [
 			'Built a pipeline processing 1,000+ social media videos (TikTok, Instagram, YouTube, Facebook) with OpenAI Vision and Whisper for brand intelligence',
 			'Cut video processing costs by 60% through smart sampling'
 		],
+		caseStudy: {
+			problem:
+				'Brands wanted to know how they show up across social video. That meant a lot of video to process, and an app that had to talk to a Python AI server without lag.',
+			decisions: [
+				'I architected and delivered 3 full-stack features with PostgreSQL, Next.js and Nest.js.',
+				'I put gRPC between the app and the Python AI server.',
+				'I built a pipeline that runs TikTok, Instagram, YouTube and Facebook videos through OpenAI Vision and Whisper.',
+				'I added smart sampling to the video pipeline to bring the cost down.'
+			],
+			results: [
+				'500+ daily active users supported',
+				'40% lower latency between the app and the AI server',
+				'1,000+ social media videos processed',
+				'60% lower video processing cost',
+				'Shipped 2 weeks ahead of schedule'
+			]
+		},
 		folder: 'projects/persona-studios',
 		files: []
 	},

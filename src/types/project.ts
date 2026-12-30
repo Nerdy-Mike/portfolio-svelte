@@ -1,7 +1,3 @@
-export interface Works {
-	projects: Project[];
-}
-
 export type IProjectType =
 	| 'ecommerce'
 	| 'landing-page'
@@ -10,6 +6,19 @@ export type IProjectType =
 	| 'internal-dashboard'
 	| 'ai-saas';
 export type IProjectRenderType = 'web' | 'mobile';
+
+export interface Writing {
+	title: string;
+	href: string;
+}
+
+export interface CaseStudy {
+	problem: string;
+	decisions: string[];
+	// non-empty: the first result is the line shown on the card face
+	results: [string, ...string[]];
+	writing?: Writing[];
+}
 
 export interface Project {
 	id: string;
@@ -27,10 +36,7 @@ export interface Project {
 	appStore?: string;
 	playStore?: string;
 	responsibilities: string[];
+	caseStudy?: CaseStudy;
 	folder: string;
 	files: string[];
-}
-
-export interface ProjectsData {
-	projects: Project[];
 }

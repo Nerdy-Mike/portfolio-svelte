@@ -9,70 +9,65 @@
 
 	import { MailIcon, GithubIcon, LinkedinIcon } from 'svelte-feather-icons';
 
-	const siteMetadata = {
-		email: 'michaelle.dev@gmail.com',
-		github: 'https://github.com/Nerdy-Mike',
-		linkedin: 'https://www.linkedin.com/in/michael-le-0b2a44232/'
-	};
+	import { siteMetadata } from '@/lib/site-metadata';
+
+	const storyPoints = [
+		{ icon: '🛵', text: 'Ho Chi Minh City' },
+		{ icon: '🎓', text: 'Computer Science, University of Adelaide' },
+		{ icon: '🤖', text: 'Tech Lead at OpenCase, legal AI for law firms' },
+		{ icon: '♟', text: 'I plan like a chess player and ship like a dev' },
+		{ icon: '📝', text: 'I write about what breaks and how I fixed it' }
+	];
+
+	const contactLinks = [
+		{ label: 'Mail', href: `mailto:${siteMetadata.email}`, icon: MailIcon },
+		{ label: 'GitHub', href: siteMetadata.github, icon: GithubIcon },
+		{ label: 'LinkedIn', href: siteMetadata.linkedin, icon: LinkedinIcon }
+	];
 </script>
 
 <MainContainer>
 	<Grid2ColContainer>
 		<ComponentContainer slot="left" noBackground extraClass=" w-full h-full">
 			<section class="flex flex-col justify-start items-center w-full h-full relative">
-				<div class="flex flex-col justify-center items-center h-full mt-10">
-					<h1 class=" tracking-wide text-info text-4xl">
+				<div class="flex flex-col justify-center items-center h-full max-w-xl px-10 py-10">
+					<h1 class="tracking-wide text-info text-center text-5xl xl:text-6xl">
 						Hi, I'm
 						{' '}
 						<span class="font-semibold">Michael</span>
 					</h1>
-					<div class="flex flex-col justify-start items-start">
-						<p class="mt-4 mx-20 text-start text-primary-content text-lg 3xl:text-2xl">
-							👨‍💻 A Full-stack Software Engineer based in Ho Chi Minh, Vietnam
-						</p>
-						<p class="mt-4 mx-20 text-start text-primary-content text-lg 3xl:text-2xl">
-							🚀 I'm passionate about building software that solves real-world problems and provides
-							value to the end-users
-						</p>
 
-						<p class="mt-4 mx-20 text-start text-primary-content text-lg 3xl:text-2xl">
-							👨‍🎓 Graduated from the University of Adelaide with Computer Science degree
-						</p>
+					<p class="mt-6 text-primary-content text-center text-xl leading-relaxed 3xl:text-2xl">
+						Just a Vietnamese dev mixing AI, law and chess into one weird career.
+					</p>
 
-						<p class="mt-4 mx-20 text-start text-primary-content text-lg 3xl:text-2xl">
-							📫 Feel free to reach out to me for any project or collaboration
-						</p>
-					</div>
+					<ul
+						class="mt-10 pt-8 border-t border-neutral-content/20 flex flex-col gap-4 text-neutral-content text-base 3xl:text-xl"
+					>
+						{#each storyPoints as point (point.text)}
+							<li class="flex gap-4">
+								<span aria-hidden="true" class="w-6 shrink-0 text-center">{point.icon}</span>
+								<span>{point.text}</span>
+							</li>
+						{/each}
+					</ul>
 
-					<div class="my-3 flex space-x-8 pt-4">
-						<a
-							class="text-sm"
-							target="_blank"
-							rel="noopener noreferrer"
-							href={`mailto:${siteMetadata.email}`}
-						>
-							<span class="sr-only">Git</span>
-							<div class="fill-current text-neutral-content transition hover:text-blue-200 h-8 w-8">
-								<MailIcon size="36" />
-							</div>
-						</a>
-						<a class="text-sm" target="_blank" rel="noopener noreferrer" href={siteMetadata.github}>
-							<span class="sr-only">Mail</span>
-							<div class="fill-current text-neutral-content transition hover:text-blue-200 h-8 w-8">
-								<GithubIcon size="36" />
-							</div>
-						</a>
-						<a
-							class="text-sm"
-							target="_blank"
-							rel="noopener noreferrer"
-							href={siteMetadata.linkedin}
-						>
-							<span class="sr-only">Linkedin</span>
-							<div class="fill-current text-neutral-content transition hover:text-blue-200 h-8 w-8">
-								<LinkedinIcon size="36" />
-							</div>
-						</a>
+					<div class="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-6">
+						<a class="btn btn-primary" href="/works">Here's what I built</a>
+
+						<div class="flex gap-6">
+							{#each contactLinks as link (link.label)}
+								<a
+									target="_blank"
+									rel="noopener noreferrer"
+									href={link.href}
+									class="text-neutral-content transition hover:text-blue-200"
+								>
+									<span class="sr-only">{link.label}</span>
+									<svelte:component this={link.icon} size="28" />
+								</a>
+							{/each}
+						</div>
 					</div>
 				</div>
 			</section>
