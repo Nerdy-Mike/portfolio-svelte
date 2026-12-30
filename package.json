@@ -23,6 +23,7 @@
 		"@types/d3": "^7.4.3",
 		"@types/jquery": "^3.5.29",
 		"@types/nodemailer": "^6.4.14",
+		"@types/three": "^0.188.0",
 		"@typescript-eslint/eslint-plugin": "^5.45.0",
 		"@typescript-eslint/parser": "^5.45.0",
 		"autoprefixer": "^10.4.7",
@@ -64,7 +65,9 @@
 	"engines": {
 		"node": "24.x"
 	},
-	"dependencies": {},
+	"dependencies": {
+		"three": "^0.188.0"
+	},
 	"resolutions": {
 		"string-width": "4.2.3"
 	}

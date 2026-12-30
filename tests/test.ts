@@ -1,6 +1,121 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('index page has expected h1', async ({ page }) => {
+// every page opens behind a full-screen welcome animation that the visitor has to dismiss
+async function dismissWelcomeScreen(page: Page) {
+	await page.getByRole('button', { name: "Let's go" }).click();
+	await expect(page.locator('.fixed.bg-black.z-50')).toHaveCount(0);
+}
+
+test('home page leads with the opener', async ({ page }) => {
 	await page.goto('/');
-	expect(await page.textContent('h1')).toBe('Welcome to SvelteKit');
+	await dismissWelcomeScreen(page);
+
+	await expect(page.locator('h1')).toContainText('Michael');
+	await expect(
+		page.getByText('Just a Vietnamese dev mixing AI, law and chess into one weird career.')
+	).toBeVisible();
+	await expect(page.getByText('Tech Lead at OpenCase, legal AI for law firms')).toBeVisible();
+	await expect(page.getByRole('link', { name: "Here's what I built" })).toHaveAttribute(
+		'href',
+		'/works'
+	);
+});
+
+test('OpenCase card shows a result and opens its case study', async ({ page }) => {
+	await page.goto('/works');
+	await dismissWelcomeScreen(page);
+
+	// desktop draws every card twice, one copy hidden, so target the visible one
+	const card = page.locator('.card.cursor-pointer:visible').filter({ hasText: 'OpenCase' });
+	await expect(card).toContainText('Scaled from 50 to 6k daily active users');
+
+	await card.click();
+
+	const caseStudy = page.locator('.modal-box:visible');
+	for (const heading of ['The problem', 'What I did', 'The numbers']) {
+		await expect(caseStudy.getByText(heading, { exact: true })).toBeVisible();
+	}
+});
+
+test.describe('contact postcard', () => {
+	const sender = {
+		name: 'Ada Lovelace',
+		email: 'ada@example.com',
+		message: 'Hello from the tests'
+	};
+
+	// the mail route is faked, so no real mail is ever sent from a test
+	// with motion turned off the card opens on its writing side, so there is nothing to flip
+	async function writePostcard(page: Page, status: number, { flip = true } = {}) {
+		await page.route('**/emails/hello', (route) =>
+			route.fulfill({ status, json: { message: 'faked by the test' } })
+		);
+		await page.goto('/contact');
+		await dismissWelcomeScreen(page);
+
+		if (flip) await page.getByRole('button', { name: 'Write to me' }).click();
+		await page.getByLabel('Your message').fill(sender.message);
+		await page.getByLabel('Your name').fill(sender.name);
+		await page.getByLabel('Your email').fill(sender.email);
+	}
+
+	test('flips, sends the message and shows it was posted', async ({ page }) => {
+		await writePostcard(page, 200);
+
+		const request = page.waitForRequest('**/emails/hello');
+		await page.getByRole('button', { name: 'Post it' }).click();
+
+		expect((await request).postDataJSON()).toMatchObject(sender);
+		await expect(page.getByRole('heading', { name: 'Posted.' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Send another' })).toBeVisible();
+	});
+
+	test('keeps the text and says so when sending fails', async ({ page }) => {
+		await writePostcard(page, 500);
+
+		await page.getByRole('button', { name: 'Post it' }).click();
+
+		await expect(page.getByText('Returned to sender.')).toBeVisible();
+		await expect(page.getByLabel('Your message')).toHaveValue(sender.message);
+		await expect(page.getByRole('link', { name: 'email me directly' })).toBeVisible();
+	});
+
+	test('shows the 3D motorbike beside the card', async ({ page }) => {
+		await page.goto('/contact');
+		await dismissWelcomeScreen(page);
+
+		await expect(page.locator('.bike canvas')).toBeVisible();
+		await expect(page.locator('.bike .still')).toBeHidden();
+	});
+
+	test('sends with motion turned off, with the still picture of the bike', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await writePostcard(page, 200, { flip: false });
+
+		await expect(page.locator('.bike .still')).toBeVisible();
+		await expect(page.locator('.bike canvas')).toBeHidden();
+
+		await page.getByRole('button', { name: 'Post it' }).click();
+		await expect(page.getByRole('heading', { name: 'Posted.' })).toBeVisible();
+	});
+
+	test('sends when the browser cannot draw 3D', async ({ page }) => {
+		await page.addInitScript(() => {
+			const getContext = HTMLCanvasElement.prototype.getContext;
+			// the welcome screen still needs its 2D canvas, so only 3D is refused
+			HTMLCanvasElement.prototype.getContext = function (
+				this: HTMLCanvasElement,
+				kind: string,
+				...rest: unknown[]
+			) {
+				return kind.startsWith('webgl') ? null : Reflect.apply(getContext, this, [kind, ...rest]);
+			} as typeof getContext; // sound: same call shape, it only adds a refusal for WebGL
+		});
+		await writePostcard(page, 200);
+
+		await expect(page.locator('.bike .still')).toBeVisible();
+
+		await page.getByRole('button', { name: 'Post it' }).click();
+		await expect(page.getByRole('heading', { name: 'Posted.' })).toBeVisible();
+	});
 });

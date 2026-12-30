@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 
-	import type { ProjectsData } from '@/types/project';
-
 	import ProjectCard from '@/components/common/ProjectCard.svelte';
 	import MainContainer from '@/components/common/Containers/MainContainer.svelte';
 
 	import CurlyArrow from '@/assets/icons/curly-arrow-64.png';
 
-	import data from './works.json';
 	import { worksData } from '@/routes/works/data';
 
 	let box: any;

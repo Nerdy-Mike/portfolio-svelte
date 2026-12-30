@@ -6,8 +6,6 @@
 	import type { Project } from '@/types/project';
 	import cn from '@/lib/tailwind-merged';
 
-	import { worksData } from '@/routes/works/data';
-
 	export let project: Project;
 
 	const projectImages = project?.files ? project.files : [];
@@ -68,11 +66,15 @@
 					</p>
 				</div>
 
-				<a
-					href={project.showCase}
-					class="block mt-1 text-lg leading-tight card-title text-accent hover:underline"
-					>{project.project}</a
-				>
+				{#if project.showCase}
+					<a
+						href={project.showCase}
+						class="block mt-1 text-lg leading-tight card-title text-accent hover:underline"
+						>{project.project}</a
+					>
+				{:else}
+					<p class="block mt-1 text-lg leading-tight card-title text-accent">{project.project}</p>
+				{/if}
 				<p class="mt-2 text-neutral-content italic">{project.description}</p>
 				<p class="mt-2 text-neutral-content">
 					<span class="font-semibold text-secondary">Role:</span>
@@ -124,12 +126,47 @@
 					</p>
 				{/if}
 
-				<p class="mt-2 font-semibold text-secondary">Responsibilities:</p>
-				<ul class="list-disc pl-4">
-					{#each project.responsibilities as responsibility (responsibility)}
-						<li>{responsibility}</li>
-					{/each}
-				</ul>
+				{#if project.caseStudy}
+					<p class="mt-2 font-semibold text-secondary">The problem</p>
+					<p>{project.caseStudy.problem}</p>
+
+					<p class="mt-2 font-semibold text-secondary">What I did</p>
+					<ul class="list-disc pl-4">
+						{#each project.caseStudy.decisions as decision (decision)}
+							<li>{decision}</li>
+						{/each}
+					</ul>
+
+					<p class="mt-2 font-semibold text-secondary">The numbers</p>
+					<ul class="list-disc pl-4">
+						{#each project.caseStudy.results as result (result)}
+							<li>{result}</li>
+						{/each}
+					</ul>
+
+					{#if project.caseStudy.writing}
+						<p class="mt-2 font-semibold text-secondary">Related writing</p>
+						<ul class="list-disc pl-4">
+							{#each project.caseStudy.writing as post (post.href)}
+								<li>
+									<a
+										href={post.href}
+										class="hover:underline text-info"
+										target="_blank"
+										rel="noopener noreferrer">{post.title}</a
+									>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				{:else}
+					<p class="mt-2 font-semibold text-secondary">Responsibilities:</p>
+					<ul class="list-disc pl-4">
+						{#each project.responsibilities as responsibility (responsibility)}
+							<li>{responsibility}</li>
+						{/each}
+					</ul>
+				{/if}
 			</div>
 
 			{#if hasImages}
@@ -202,6 +239,12 @@
 					<span class="font-semibold text-secondary">Tech stack:</span>
 					{project.techStack}
 				</p>
+				{#if project.caseStudy}
+					<p class="mt-2 text-neutral-content">
+						<span class="font-semibold text-secondary">Result:</span>
+						{project.caseStudy.results[0]}
+					</p>
+				{/if}
 				<p class="mt-2 text-neutral-content">
 					<span class="font-semibold text-secondary">Show case:</span>
 					<span class="hover:text-info"> Click here for more details </span>

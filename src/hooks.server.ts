@@ -1,7 +1,10 @@
 import type { Handle } from '@sveltejs/kit';
 
+import { THEMES } from '@/stores/theme-store';
+
 export const handle = (async ({ event, resolve }) => {
-	let theme: string | null = null;
+	// first visit has no cookie: fall back to the store's default, or daisyUI picks light and card text turns white on white
+	let theme: string = THEMES[0];
 
 	const newTheme = event.url.searchParams.get('theme');
 	const cookieTheme = event.cookies.get('colortheme');
@@ -12,11 +15,7 @@ export const handle = (async ({ event, resolve }) => {
 		theme = cookieTheme;
 	}
 
-	if (theme) {
-		return await resolve(event, {
-			transformPageChunk: ({ html }) => html.replace('data-theme=""', `data-theme="${theme}"`)
-		});
-	}
-
-	return await resolve(event);
+	return await resolve(event, {
+		transformPageChunk: ({ html }) => html.replace('data-theme=""', `data-theme="${theme}"`)
+	});
 }) satisfies Handle;
