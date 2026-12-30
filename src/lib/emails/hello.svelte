@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { Button, Hr, Html, Text } from 'svelte-email';
+	import { Hr, Html, Text } from 'svelte-email';
 
+	export let name: string;
+	export let email: string;
 	export let message: string;
 </script>
 
 <Html lang="en">
-	<Text>
-		Mesasage {message}!
-	</Text>
+	<Text>From: {name} ({email})</Text>
 	<Hr />
+	<Text>{message}</Text>
 </Html>
