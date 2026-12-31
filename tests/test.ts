@@ -6,6 +6,28 @@ async function dismissWelcomeScreen(page: Page) {
 	await expect(page.locator('.fixed.bg-black.z-50')).toHaveCount(0);
 }
 
+test.describe('welcome screen', () => {
+	// true once anything has been drawn on the donut's canvas
+	async function donutHasInk(page: Page) {
+		return page.locator('.donut canvas').evaluate((canvas: HTMLCanvasElement) => {
+			const pen = canvas.getContext('2d');
+			if (!pen) return false;
+			return pen.getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0);
+		});
+	}
+
+	test('draws the line donut', async ({ page }) => {
+		await page.goto('/');
+		await expect.poll(() => donutHasInk(page)).toBe(true);
+	});
+
+	test('shows the finished donut when motion is turned off', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await expect.poll(() => donutHasInk(page)).toBe(true);
+	});
+});
+
 test('home page leads with the opener', async ({ page }) => {
 	await page.goto('/');
 	await dismissWelcomeScreen(page);
