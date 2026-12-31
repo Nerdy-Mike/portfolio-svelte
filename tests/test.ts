@@ -59,6 +59,77 @@ test('OpenCase card shows a result and opens its case study', async ({ page }) =
 	}
 });
 
+test.describe('icon grid', () => {
+	test('sends signal lines to the icon that is clicked', async ({ page }) => {
+		await page.goto('/');
+		await dismissWelcomeScreen(page);
+
+		const target = page.getByRole('button', { name: 'PostgreSQL' });
+		await target.click();
+
+		await expect(target).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.locator('.lines .trail').first()).toBeAttached();
+	});
+
+	test('shows the lines and lit icons at once when motion is turned off', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await dismissWelcomeScreen(page);
+
+		const target = page.getByRole('button', { name: 'PostgreSQL' });
+		await target.click();
+
+		await expect(target).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.locator('.lines .trail').first()).toBeAttached();
+		await expect(page.locator('.lines .head')).toHaveCount(0);
+		// the target and at least one sender are in colour straight away
+		expect(await page.locator('button.lit').count()).toBeGreaterThan(1);
+	});
+
+	test('plays one run by itself once the welcome screen is closed', async ({ page }) => {
+		await page.goto('/');
+		await dismissWelcomeScreen(page);
+
+		await expect(page.locator('button.cell[aria-pressed="true"]')).toHaveCount(1);
+		await expect(page.locator('.lines .trail').first()).toBeAttached();
+	});
+
+	test('picks a target from the keyboard', async ({ page }) => {
+		await page.goto('/');
+		await dismissWelcomeScreen(page);
+
+		const target = page.getByRole('button', { name: 'Docker' });
+		await target.focus();
+		await page.keyboard.press('Enter');
+
+		await expect(target).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	test('routes between neighbours on a phone, where the grid is 4 icons wide', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await dismissWelcomeScreen(page);
+		await page.getByRole('button', { name: 'PostgreSQL' }).click();
+
+		// between its two ends, every line runs straight across or straight down the gaps,
+		// never at a slant: a slant would mean it was planned for a grid of another width
+		const slanted = await page.locator('.lines .trail').evaluateAll((trails) =>
+			trails.filter((trail) => {
+				const points = (trail.getAttribute('d') ?? '')
+					.split(/[ML]/)
+					.filter(Boolean)
+					.map((pair) => pair.trim().split(' ').map(Number));
+				const alongGaps = points.slice(1, -1);
+				return alongGaps
+					.slice(1)
+					.some(([x, y], step) => x !== alongGaps[step][0] && y !== alongGaps[step][1]);
+			})
+		);
+		expect(slanted).toHaveLength(0);
+	});
+});
+
 test.describe('contact postcard', () => {
 	const sender = {
 		name: 'Ada Lovelace',
