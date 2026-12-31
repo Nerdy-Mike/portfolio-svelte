@@ -3,7 +3,7 @@
 
 	import TypingEffect from '@/components/FunStuffs/TypingEffect/TypingEffect.svelte';
 
-	import Spirograph from '../Spirograph/Spirograph.svelte';
+	import LineDonut from '../LineDonut/LineDonut.svelte';
 
 	import quotes from '../data/quotes.json';
 
@@ -16,7 +16,7 @@
 
 <div class="flex flex-col lg:grid lg:grid-cols-2">
 	<div class="col-span-1">
-		<Spirograph />
+		<LineDonut />
 	</div>
 
 	{#if randomQuote}
