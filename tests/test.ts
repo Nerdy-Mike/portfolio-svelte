@@ -6,6 +6,21 @@ async function dismissWelcomeScreen(page: Page) {
 	await expect(page.locator('.fixed.bg-black.z-50')).toHaveCount(0);
 }
 
+// makes the browser behave as one that cannot draw 3D
+async function refuse3d(page: Page) {
+	await page.addInitScript(() => {
+		const getContext = HTMLCanvasElement.prototype.getContext;
+		// the welcome screen still needs its 2D canvas, so only 3D is refused
+		HTMLCanvasElement.prototype.getContext = function (
+			this: HTMLCanvasElement,
+			kind: string,
+			...rest: unknown[]
+		) {
+			return kind.startsWith('webgl') ? null : Reflect.apply(getContext, this, [kind, ...rest]);
+		} as typeof getContext; // sound: same call shape, it only adds a refusal for WebGL
+	});
+}
+
 test.describe('welcome screen', () => {
 	// true once anything has been drawn on the donut's canvas
 	async function donutHasInk(page: Page) {
@@ -59,74 +74,200 @@ test('OpenCase card shows a result and opens its case study', async ({ page }) =
 	}
 });
 
-test.describe('icon grid', () => {
-	test('sends signal lines to the icon that is clicked', async ({ page }) => {
+test.describe('game replay', () => {
+	const replay = (page: Page) => page.locator('.game-replay');
+	const move = (page: Page) => replay(page).locator('.move');
+	const players = (page: Page) => replay(page).locator('.players');
+	const flatPieces = (page: Page) => replay(page).locator('.pieces .piece');
+	const slider = (page: Page) => replay(page).getByRole('slider', { name: 'Move' });
+	const step = (page: Page, name: 'Back one move' | 'Forward one move') =>
+		replay(page).getByRole('button', { name });
+	const readOut = (page: Page) => replay(page).locator('[aria-live="polite"]');
+	const board3d = (page: Page) => replay(page).locator('.stage.live canvas');
+
+	const CHESS_SET_FILE = '**/*.glb';
+	const START = 'Starting position';
+	// the Immortal Game, which the board opens on: 45 moves by the two players, 9 of them captures
+	const IMMORTAL_GAME_MOVES = '45';
+	const IMMORTAL_GAME_END = '23. Be7#, checkmate';
+	const PIECES_AT_START = 32;
+	const PIECES_AT_IMMORTAL_GAME_END = 23;
+	// longer than the board waits, after the welcome screen closes, before it plays by itself
+	const PAST_THE_START_DELAY_MILLISECONDS = 1500;
+
+	// With motion on, the board is drawn in 3D and the first game plays by itself. With motion
+	// turned off the flat board shows and nothing moves until the visitor asks, so the tests
+	// that count pieces or read a move use that.
+	async function openBoard(page: Page, motion: 'moving' | 'still') {
+		if (motion === 'still') await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
 		await dismissWelcomeScreen(page);
+	}
 
-		const target = page.getByRole('button', { name: 'PostgreSQL' });
-		await target.click();
+	test('starts the first game by itself once the welcome screen is closed', async ({ page }) => {
+		await openBoard(page, 'moving');
 
-		await expect(target).toHaveAttribute('aria-pressed', 'true');
-		await expect(page.locator('.lines .trail').first()).toBeAttached();
+		await expect(players(page)).toHaveText('Adolf Anderssen – Lionel Kieseritzky, London 1851');
+		await expect(replay(page).getByRole('button', { name: 'Pause' })).toBeVisible();
+		await expect(move(page)).not.toHaveText(START);
 	});
 
-	test('shows the lines and lit icons at once when motion is turned off', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/');
-		await dismissWelcomeScreen(page);
+	test('stops for the pause button and goes on for the play button', async ({ page }) => {
+		await openBoard(page, 'moving');
 
-		const target = page.getByRole('button', { name: 'PostgreSQL' });
-		await target.click();
+		await replay(page).getByRole('button', { name: 'Pause' }).click();
+		await expect(replay(page).getByRole('button', { name: 'Play' })).toBeVisible();
 
-		await expect(target).toHaveAttribute('aria-pressed', 'true');
-		await expect(page.locator('.lines .trail').first()).toBeAttached();
-		await expect(page.locator('.lines .head')).toHaveCount(0);
-		// the target and at least one sender are in colour straight away
-		expect(await page.locator('button.lit').count()).toBeGreaterThan(1);
+		await replay(page).getByRole('button', { name: 'Play' }).click();
+		await expect(replay(page).getByRole('button', { name: 'Pause' })).toBeVisible();
 	});
 
-	test('plays one run by itself once the welcome screen is closed', async ({ page }) => {
-		await page.goto('/');
-		await dismissWelcomeScreen(page);
+	test('does not read the moves out loud while the game plays by itself', async ({ page }) => {
+		await openBoard(page, 'moving');
 
-		await expect(page.locator('button.cell[aria-pressed="true"]')).toHaveCount(1);
-		await expect(page.locator('.lines .trail').first()).toBeAttached();
+		await expect(move(page)).not.toHaveText(START);
+		await expect(readOut(page)).toBeEmpty();
 	});
 
-	test('picks a target from the keyboard', async ({ page }) => {
-		await page.goto('/');
-		await dismissWelcomeScreen(page);
+	test('draws the board in 3D with the sculpted chess pieces', async ({ page }) => {
+		const chessSet = page.waitForResponse(CHESS_SET_FILE);
+		await openBoard(page, 'moving');
 
-		const target = page.getByRole('button', { name: 'Docker' });
-		await target.focus();
-		await page.keyboard.press('Enter');
-
-		await expect(target).toHaveAttribute('aria-pressed', 'true');
+		expect((await chessSet).ok()).toBe(true);
+		await expect(board3d(page)).toBeVisible();
+		await expect(flatPieces(page)).toHaveCount(0);
 	});
 
-	test('routes between neighbours on a phone, where the grid is 4 icons wide', async ({ page }) => {
+	test('keeps the flat board, and it still shows the game, when the chess set fails to load', async ({
+		page
+	}) => {
+		await page.route(CHESS_SET_FILE, (route) => route.abort());
+		await openBoard(page, 'moving');
+
+		await expect(flatPieces(page).first()).toBeVisible();
+		await expect(board3d(page)).toHaveCount(0);
+		await slider(page).fill(IMMORTAL_GAME_MOVES);
+		await expect(move(page)).toHaveText(IMMORTAL_GAME_END);
+		await expect(flatPieces(page)).toHaveCount(PIECES_AT_IMMORTAL_GAME_END);
+	});
+
+	test('keeps the flat board, and never fetches the chess set, when the browser cannot draw 3D', async ({
+		page
+	}) => {
+		let chessSetFetches = 0;
+		page.on('request', (request) => {
+			if (request.url().endsWith('.glb')) chessSetFetches += 1;
+		});
+		await refuse3d(page);
+		await openBoard(page, 'moving');
+
+		await expect(flatPieces(page).first()).toBeVisible();
+		await expect(board3d(page)).toHaveCount(0);
+		await expect(move(page)).not.toHaveText(START);
+		expect(chessSetFetches).toBe(0);
+	});
+
+	test('waits at the starting position, with no play button, when motion is turned off', async ({
+		page
+	}) => {
+		await openBoard(page, 'still');
+		await page.waitForTimeout(PAST_THE_START_DELAY_MILLISECONDS);
+
+		await expect(move(page)).toHaveText(START);
+		await expect(flatPieces(page)).toHaveCount(PIECES_AT_START);
+		await expect(replay(page).getByRole('button', { name: 'Play' })).toHaveCount(0);
+		await expect(step(page, 'Back one move')).toBeDisabled();
+	});
+
+	test('steps through the game one move at a time and reads each step out', async ({ page }) => {
+		await openBoard(page, 'still');
+
+		await step(page, 'Forward one move').click();
+		await expect(move(page)).toHaveText('1. e4');
+		await expect(readOut(page)).toHaveText('1. e4');
+
+		await step(page, 'Forward one move').click();
+		await expect(move(page)).toHaveText('1... e5');
+
+		await step(page, 'Back one move').click();
+		await expect(move(page)).toHaveText('1. e4');
+		await expect(readOut(page)).toHaveText('1. e4');
+
+		await step(page, 'Back one move').click();
+		await expect(move(page)).toHaveText(START);
+		await expect(readOut(page)).toHaveText(START);
+	});
+
+	test('shows the board as it stands after any move the slider is set to', async ({ page }) => {
+		await openBoard(page, 'still');
+
+		// 2... exf4 is the first capture
+		await slider(page).fill('4');
+		await expect(move(page)).toHaveText('2... exf4');
+		await expect(flatPieces(page)).toHaveCount(PIECES_AT_START - 1);
+
+		await slider(page).fill(IMMORTAL_GAME_MOVES);
+		await expect(move(page)).toHaveText(IMMORTAL_GAME_END);
+		await expect(flatPieces(page)).toHaveCount(PIECES_AT_IMMORTAL_GAME_END);
+		await expect(step(page, 'Forward one move')).toBeDisabled();
+	});
+
+	test('moves one move for each arrow key on the slider', async ({ page }) => {
+		await openBoard(page, 'still');
+
+		await slider(page).focus();
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await expect(move(page)).toHaveText('1... e5');
+
+		await page.keyboard.press('ArrowLeft');
+		await expect(move(page)).toHaveText('1. e4');
+	});
+
+	test('opens another game from its first move when one is picked', async ({ page }) => {
+		await openBoard(page, 'still');
+		await slider(page).fill('10');
+
+		await replay(page).getByRole('combobox', { name: 'Game to play back' }).selectOption({
+			label: 'The Opera Game'
+		});
+
+		await expect(players(page)).toContainText('Paul Morphy');
+		await expect(move(page)).toHaveText(START);
+		await expect(flatPieces(page)).toHaveCount(PIECES_AT_START);
+		await slider(page).fill('33');
+		await expect(move(page)).toHaveText('17. Rd8#, checkmate');
+	});
+
+	test('says who resigned when a game does not end in checkmate', async ({ page }) => {
+		await openBoard(page, 'still');
+
+		await replay(page).getByRole('combobox', { name: 'Game to play back' }).selectOption({
+			label: "Kasparov's Immortal"
+		});
+		await slider(page).fill('87');
+
+		await expect(move(page)).toHaveText('44. Qa7, Black resigned');
+	});
+
+	test('fits a phone', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/');
-		await dismissWelcomeScreen(page);
-		await page.getByRole('button', { name: 'PostgreSQL' }).click();
+		await openBoard(page, 'still');
+		await replay(page).scrollIntoViewIfNeeded();
 
-		// between its two ends, every line runs straight across or straight down the gaps,
-		// never at a slant: a slant would mean it was planned for a grid of another width
-		const slanted = await page.locator('.lines .trail').evaluateAll((trails) =>
-			trails.filter((trail) => {
-				const points = (trail.getAttribute('d') ?? '')
-					.split(/[ML]/)
-					.filter(Boolean)
-					.map((pair) => pair.trim().split(' ').map(Number));
-				const alongGaps = points.slice(1, -1);
-				return alongGaps
-					.slice(1)
-					.some(([x, y], step) => x !== alongGaps[step][0] && y !== alongGaps[step][1]);
-			})
-		);
-		expect(slanted).toHaveLength(0);
+		const edges = await replay(page).evaluate((element) => {
+			const parts = [...element.querySelectorAll('.board, .controls, select')];
+			const boxes = parts.map((part) => part.getBoundingClientRect());
+			return {
+				left: Math.min(...boxes.map((box) => box.left)),
+				right: Math.max(...boxes.map((box) => box.right)),
+				page: document.documentElement.scrollWidth,
+				screen: innerWidth
+			};
+		});
+		expect(edges.left).toBeGreaterThanOrEqual(0);
+		expect(edges.right).toBeLessThanOrEqual(edges.screen);
+		expect(edges.page).toBeLessThanOrEqual(edges.screen);
 	});
 });
 
@@ -193,17 +334,7 @@ test.describe('contact postcard', () => {
 	});
 
 	test('sends when the browser cannot draw 3D', async ({ page }) => {
-		await page.addInitScript(() => {
-			const getContext = HTMLCanvasElement.prototype.getContext;
-			// the welcome screen still needs its 2D canvas, so only 3D is refused
-			HTMLCanvasElement.prototype.getContext = function (
-				this: HTMLCanvasElement,
-				kind: string,
-				...rest: unknown[]
-			) {
-				return kind.startsWith('webgl') ? null : Reflect.apply(getContext, this, [kind, ...rest]);
-			} as typeof getContext; // sound: same call shape, it only adds a refusal for WebGL
-		});
+		await refuse3d(page);
 		await writePostcard(page, 200);
 
 		await expect(page.locator('.bike .still')).toBeVisible();

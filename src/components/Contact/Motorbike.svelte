@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { shouldDraw3d } from '@/lib/should-draw-3d';
 	import type { PostcardState } from '@/types/contact';
 
 	import type { MotorbikeScene } from './motorbike-scene';
@@ -16,8 +17,6 @@
 	const DRAG_YAW_PER_PIXEL = 0.01;
 	// a press that moves less than this is a click, not a drag
 	const CLICK_SLOP_PX = 5;
-	// shortcut: a guess at "slow phone" from core count alone, replace with a measured frame rate if it misjudges
-	const MIN_PHONE_CORES_FOR_3D = 6;
 
 	let canvasEl: HTMLCanvasElement;
 	let scene: MotorbikeScene | undefined;
@@ -49,12 +48,6 @@
 			scene?.dispose();
 		};
 	});
-
-	function shouldDraw3d(): boolean {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-		const isPhone = window.matchMedia('(pointer: coarse)').matches;
-		return !isPhone || navigator.hardwareConcurrency >= MIN_PHONE_CORES_FOR_3D;
-	}
 
 	function react(bike: MotorbikeScene, current: PostcardState, inBox: boolean) {
 		bike.setLidOpen(current !== 'front' && !inBox);
