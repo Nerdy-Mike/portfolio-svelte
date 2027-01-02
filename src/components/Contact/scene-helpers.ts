@@ -1,7 +1,7 @@
 import { CanvasTexture, CylinderGeometry, Mesh, SRGBColorSpace, Vector3 } from 'three';
 import type { BufferGeometry, Material, Texture } from 'three';
 
-// small building blocks shared by the motorbike and the beach around it
+// small building blocks shared by the site's 3D scenes
 
 export type Position = [x: number, y: number, z: number];
 
@@ -14,6 +14,12 @@ export function at(geometry: BufferGeometry, material: Material, position: Posit
 	const mesh = new Mesh(geometry, material);
 	mesh.position.set(...position);
 	return mesh;
+}
+
+export function disposeMesh(mesh: Mesh) {
+	mesh.geometry.dispose();
+	const materials: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+	materials.forEach((material) => material.dispose());
 }
 
 /** A round bar running from one point to another. */

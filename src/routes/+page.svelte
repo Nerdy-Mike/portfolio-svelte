@@ -3,9 +3,7 @@
 	import Grid2ColContainer from '@/components/common/Containers/Grid2ColContainer.svelte';
 	import ComponentContainer from '@/components/common/Containers/ComponentContainer.svelte';
 
-	import TechStack from '@/components/TechStack/TechStack.svelte';
-
-	import PathFinding from '@/components/FunStuffs/PathFinding/PathFinding.svelte';
+	import GameReplay from '@/components/FunStuffs/GameReplay/GameReplay.svelte';
 
 	import { MailIcon, GithubIcon, LinkedinIcon } from 'svelte-feather-icons';
 
@@ -74,9 +72,7 @@
 		</ComponentContainer>
 
 		<ComponentContainer slot="right" extraClass="w-full h-full">
-			<!-- <TechStack /> -->
-
-			<PathFinding />
+			<GameReplay />
 		</ComponentContainer>
 	</Grid2ColContainer>
 </MainContainer>

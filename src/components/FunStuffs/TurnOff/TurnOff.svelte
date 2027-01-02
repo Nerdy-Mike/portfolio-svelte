@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { TimelineMax, Power2 } from 'gsap';
 
+	import { dismissWelcome } from '@/stores/welcome-store';
+
 	let isTurnedOn = true;
 	let timeline: any;
 	let showBlackScreen: boolean | null = null;
@@ -47,6 +49,7 @@
 
 		setTimeout(() => {
 			hideWhenDone = true;
+			dismissWelcome();
 		}, 2400);
 	}
 

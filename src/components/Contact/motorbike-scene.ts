@@ -35,6 +35,7 @@ import { gsap } from 'gsap';
 import { buildBeach } from './beach-scenery';
 import {
 	at,
+	disposeMesh,
 	drawnTexture,
 	fadingSpotTexture,
 	QUARTER_TURN,
@@ -501,12 +502,6 @@ function buildMotorbike() {
 		beamMaterial: beam.material,
 		textures
 	};
-}
-
-function disposeMesh(mesh: Mesh) {
-	mesh.geometry.dispose();
-	const materials: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-	materials.forEach((material) => material.dispose());
 }
 
 /** Throws when the browser cannot give the canvas a WebGL context. */
